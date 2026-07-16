@@ -1,0 +1,99 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+graphify-out/
+# Virtual environments
+venv/
+myenv/
+.venv/
+env/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Claude
+.claude/
+
+# Uploads / temp
+uploads/
+tmp/
+k8s/secret.yaml
+
+# Internal reports & audit files (local development only)
+PIPELINE_AUDIT_REPORT.md
+FIXES_APPLIED.md
+FINAL_PRODUCTION_READINESS_REPORT.md
+CODE_QUALITY_AUDIT.md
+FINAL_CODE_QUALITY_REPORT.md
+OPEN_SOURCE_RELEASE_REPORT.md
+
+# Type checking & linting caches
+.mypy_cache/
+.pylint_cache/
+.flake8_cache/
+
+# Security scanning reports
+bandit-report.json
+bandit-report.txt
+
+# SonarQube
+.sonarcube/
+sonar-project.properties
+
+# Docker local build artifacts
+docker-build.log
+.dockerignore.local
+
+# Redis data (local development)
+redis-data/
+
+# Python coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Mypy
+.dmypy.json
+dmypy.json
+
+# pytest
+.pytest_cache/
+
+# Local environment files (keep .env.example only)
+.env.local
+.env.*.local
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db

@@ -1,0 +1,104 @@
+services:
+  # SmartRFP Backend
+  smartrfp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartrfp-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Required: LLM Configuration
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY}
+      NVIDIA_MODEL: ${NVIDIA_MODEL:-meta/llama-3.3-70b-instruct}
+      NVIDIA_FALLBACK_MODEL: ${NVIDIA_FALLBACK_MODEL:-nvidia/llama-3.3-nemotron-super-49b-v1}
+      NVIDIA_TIMEOUT: ${NVIDIA_TIMEOUT:-120}
+
+      # Required: Appwrite Configuration
+      APPWRITE_ENDPOINT: ${APPWRITE_ENDPOINT}
+      APPWRITE_PROJECT_ID: ${APPWRITE_PROJECT_ID}
+      APPWRITE_API_KEY: ${APPWRITE_API_KEY}
+      APPWRITE_DATABASE_ID: ${APPWRITE_DATABASE_ID:-smart_rfp}
+      APPWRITE_STORAGE_BUCKET_ID: ${APPWRITE_STORAGE_BUCKET_ID:-documents}
+
+      # Optional: Redis Configuration (for caching)
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_ENABLED: ${REDIS_ENABLED:-true}
+
+      # Optional: Qdrant Configuration (for vector search)
+      QDRANT_HOST: ${QDRANT_HOST:-qdrant}
+      QDRANT_PORT: ${QDRANT_PORT:-6333}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-smartrfp_embeddings}
+
+      # OCR Configuration — runs locally in-process via EasyOCR/Tesseract by
+      # default (model auto-downloads on first use). OCR_SERVICE_URL is only
+      # needed if you want to delegate to an external GPU-backed OCR service.
+      ENABLE_PAGE_OCR: ${ENABLE_PAGE_OCR:-true}
+      OCR_SERVICE_URL: ${OCR_SERVICE_URL:-}
+      MAX_OCR_PAGES: ${MAX_OCR_PAGES:-30}
+
+      # Application Configuration
+      HOST: 0.0.0.0
+      PORT: 8000
+      DEBUG: ${DEBUG:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      UPLOAD_MAX_SIZE: ${UPLOAD_MAX_SIZE:-104857600}
+
+    depends_on:
+      - redis
+      - qdrant
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - smartrfp-network
+    restart: unless-stopped
+
+  # Redis - Caching & Session Store (Optional but Recommended)
+  redis:
+    image: redis:7-alpine
+    container_name: smartrfp-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - smartrfp-network
+    restart: unless-stopped
+
+  # Qdrant - Vector Database for Semantic Search (Optional but Recommended)
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: smartrfp-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    environment:
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - smartrfp-network
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+    driver: local
+  qdrant-data:
+    driver: local
+
+networks:
+  smartrfp-network:
+    driver: bridge

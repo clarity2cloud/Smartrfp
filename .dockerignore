@@ -1,0 +1,14 @@
+.env
+.git
+.claude
+myenv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.log
+tests
+.pytest_cache
+*.egg-info
+dist
+build
